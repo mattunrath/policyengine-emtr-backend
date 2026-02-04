@@ -1,0 +1,6 @@
+flask==3.0.0
+flask-cors==4.0.0
+policyengine-us>=1.550.0
+policyengine-core>=3.23.0
+numpy>=2.0.0
+gunicorn==21.2.0
