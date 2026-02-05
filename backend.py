@@ -69,26 +69,32 @@ def calculate_household_outcomes(state_code, n_children, employment_income):
     Returns:
         dict: Contains net_income and breakdown of income components
     """
-    situation = create_household_situation(state_code, n_children, employment_income)
-    sim = Simulation(situation=situation)
+    try:
+        situation = create_household_situation(state_code, n_children, employment_income)
+        sim = Simulation(situation=situation)
 
-    # Calculate income and tax components
-    results = {
-        "employment_income": float(employment_income),
-        "household_net_income": float(sim.calculate("household_net_income", 2024)[0]),
+        # Calculate income and tax components
+        results = {
+            "employment_income": float(employment_income),
+            "household_net_income": float(sim.calculate("household_net_income", 2024)[0]),
 
-        # Benefits
-        "snap": float(sim.calculate("snap", 2024)[0]),
-        "eitc": float(sim.calculate("eitc", 2024).sum()),
-        "ctc": float(sim.calculate("ctc", 2024).sum()),
-        "medicaid_value": 0.0,  # Simplified for now
+            # Benefits
+            "snap": float(sim.calculate("snap", 2024)[0]),
+            "eitc": float(sim.calculate("eitc", 2024).sum()),
+            "ctc": float(sim.calculate("ctc", 2024).sum()),
+            "medicaid_value": 0.0,
 
-        # Taxes
-        "income_tax": float(sim.calculate("income_tax", 2024).sum()),
-        "payroll_tax": 0.0,  # Simplified for now
-    }
+            # Taxes
+            "income_tax": float(sim.calculate("income_tax", 2024).sum()),
+            "payroll_tax": 0.0,
+        }
 
-    return results
+        return results
+    except Exception as e:
+        print(f"Error in calculate_household_outcomes: {e}")
+        import traceback
+        traceback.print_exc()
+        raise
 
 @app.route('/api/calculate', methods=['POST'])
 def calculate():
