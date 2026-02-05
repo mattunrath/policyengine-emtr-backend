@@ -125,11 +125,16 @@ def calculate():
         if n_children < 0 or n_children > 4:
             return jsonify({"error": "Children must be between 0 and 4"}), 400
 
+        # Limit calculation size to prevent memory issues
         incomes = np.arange(min_income, max_income + 1, step)
+        if len(incomes) > 50:
+            return jsonify({"error": "Too many data points. Please reduce range or increase step size."}), 400
+
         results = []
 
         # Calculate for each income level
-        for income in incomes:
+        for i, income in enumerate(incomes):
+            print(f"Calculating for income {income} ({i+1}/{len(incomes)})")
             outcome = calculate_household_outcomes(state_code, n_children, income)
 
             # Calculate EMTR using small delta
@@ -144,9 +149,16 @@ def calculate():
             outcome["emtr"] = emtr
             results.append(outcome)
 
+            # Force garbage collection to free memory
+            import gc
+            gc.collect()
+
         return jsonify(results)
 
     except Exception as e:
+        print(f"Error in calculate endpoint: {e}")
+        import traceback
+        traceback.print_exc()
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/states', methods=['GET'])
